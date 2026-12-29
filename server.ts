@@ -5,8 +5,8 @@ import crypto from 'crypto';
 import multer from 'multer';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
-import { isR2Configured, uploadToR2, deleteFromR2 } from './lib/r2';
-import { isD1Configured, queryD1 } from './lib/d1';
+import { isR2Configured, uploadToR2, deleteFromR2 } from './lib/r2.js';
+import { isD1Configured, queryD1 } from './lib/d1.js';
 
 dotenv.config({ path: '.env.local' });
 
