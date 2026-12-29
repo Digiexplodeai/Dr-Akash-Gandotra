@@ -1191,7 +1191,7 @@
     "siteName": "Dr. Akash Gandotra | DM Hepatology & Gastroenterology Specialist",
     "doctorName": "Dr. Akash Gandotra",
     "hospitalName": "Livasa Hospital",
-    "logoUrl": "",
+    "logoUrl": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/WhatsApp_Image_2026-09-14_at_1-178938256-1798531167213-6607e2f67be2.jpeg",
     "faviconUrl": "",
     "primaryPhone": "+91 98765 43210",
     "secondaryPhone": "+91 172 500 0000",
@@ -1202,7 +1202,16 @@
     "city": "Mohali, Punjab 160071 (Chandigarh Tricity)",
     "opdTiming": "Monday – Saturday: 10:00 AM – 4:00 PM",
     "googleMapsUrl": "https://maps.google.com/?q=Livasa+Hospital+Mohali",
-    "emergencyPhone": "1066 / Emergency OPD 24x7"
+    "emergencyPhone": "1066 / Emergency OPD 24x7",
+    "imageSlots": {
+      "homepage.hero.doctor": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/doctor_akash_cutout-1798531159053-167fba538d0c.png",
+      "homepage.expertise.liver": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/liver-hepatology-premium-1798531160492-75b0854dcc02.png",
+      "homepage.expertise.endoscopy": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/advanced-endoscopy-premium-1798531162138-6aec1a147be4.jpg",
+      "homepage.expertise.gastro": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/gastroenterology-premium-1798531163799-c9283edd3b76.png",
+      "homepage.expertise.metabolic": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/weight-metabolic-care-premium-1798531165828-317b16e49fd5.png",
+      "branding.logo": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/WhatsApp_Image_2026-09-14_at_1-178938256-1798531167213-6607e2f67be2.jpeg",
+      "about.doctor.primary": "https://pub-87fb3de4207840e780328a614c09533c.r2.dev/site/ChatGPT_Image_Aug_10__2026__01-178938253-1798531168091-1377e4182059.png"
+    }
   },
   "lastUpdated": "2026-09-07T05:12:50.528Z",
   "liverCareConfig": {

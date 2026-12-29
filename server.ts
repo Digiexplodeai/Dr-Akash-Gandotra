@@ -3,7 +3,11 @@ import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
 import multer from 'multer';
+import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
+import { isR2Configured, uploadToR2, deleteFromR2 } from './lib/r2';
+
+dotenv.config({ path: '.env.local' });
 
 const PORT = 3000;
 const app = express();
@@ -477,9 +481,9 @@ app.post('/api/cms/update-image', requireAuth, (req, res) => {
   }
 });
 
-// Media Library: Upload from device (file input / drag & drop)
+// Media Library: Upload from device (Cloudflare R2 when configured, local disk fallback)
 app.post('/api/media/upload', requireAuth, (req, res) => {
-  upload.single('file')(req, res, (err: any) => {
+  upload.single('file')(req, res, async (err: any) => {
     if (err) {
       if (err instanceof multer.MulterError) {
         if (err.code === 'LIMIT_FILE_SIZE') {
@@ -493,7 +497,56 @@ app.post('/api/media/upload', requireAuth, (req, res) => {
       return res.status(400).json({ error: 'No image file uploaded.' });
     }
 
-    // Mirror to root uploadsDir as well
+    if (isR2Configured()) {
+      try {
+        const buffer = fs.readFileSync(req.file.path);
+        const r2Res = await uploadToR2({
+          buffer,
+          originalFilename: req.file.originalname,
+          contentType: req.file.mimetype,
+          folder: 'media',
+        });
+        // Remove temporary multer disk file after successful R2 upload
+        try {
+          if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+        } catch {}
+
+        const mediaItem = {
+          id: `med-${Date.now()}`,
+          name: req.file.originalname,
+          url: r2Res.url,
+          r2Key: r2Res.key,
+          size: formatBytes(req.file.size),
+          bytes: req.file.size,
+          type: 'image',
+          mimetype: req.file.mimetype,
+          uploadedAt: new Date().toISOString().split('T')[0],
+          altText: path.basename(req.file.originalname, path.extname(req.file.originalname)),
+        };
+
+        return res.json({
+          success: true,
+          url: r2Res.url,
+          r2Key: r2Res.key,
+          storage: 'r2',
+          media: mediaItem,
+        });
+      } catch (r2Err: any) {
+        console.error('R2 upload error:', r2Err?.message || r2Err);
+        return res.status(500).json({ error: 'Failed to upload image to Cloudflare R2.' });
+      }
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      try {
+        if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+      } catch {}
+      return res.status(503).json({
+        error: 'Cloudflare R2 storage is not configured in production. Local disk fallback is disabled.',
+      });
+    }
+
+    // Local disk fallback (development only)
     try {
       const mirrorPath = path.join(uploadsDir, req.file.filename);
       fs.copyFileSync(req.file.path, mirrorPath);
@@ -515,17 +568,22 @@ app.post('/api/media/upload', requireAuth, (req, res) => {
     return res.json({
       success: true,
       url: fileUrl,
+      storage: 'local',
       media: mediaItem,
     });
   });
 });
 
-// Media Library: Delete file
-app.delete('/api/media/:filename', requireAuth, (req, res) => {
+// Media Library: Delete file (R2 + local fallback)
+app.delete('/api/media/:filename', requireAuth, async (req, res) => {
   const filename = path.basename(req.params.filename);
+  const r2Key = typeof req.query.key === 'string' ? req.query.key : '';
   const filePath1 = path.join(publicUploadsDir, filename);
   const filePath2 = path.join(uploadsDir, filename);
   try {
+    if (isR2Configured() && r2Key) {
+      await deleteFromR2(r2Key);
+    }
     if (fs.existsSync(filePath1)) {
       fs.unlinkSync(filePath1);
     }
@@ -534,7 +592,7 @@ app.delete('/api/media/:filename', requireAuth, (req, res) => {
     }
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: 'Could not delete file from disk.' });
+    res.status(500).json({ error: 'Could not delete file.' });
   }
 });
 
@@ -624,4 +682,8 @@ async function startServer() {
   });
 }
 
-startServer();
+export default app;
+
+if (!process.env.VERCEL) {
+  startServer();
+}
