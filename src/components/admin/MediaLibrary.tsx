@@ -51,10 +51,22 @@ export const MediaLibrary: React.FC = () => {
     const file = files[0];
     if (!file.type.startsWith('image/')) return;
     setIsUploading(true);
-    const res = await uploadImageFile(file);
-    setIsUploading(false);
-    if (res.success && (res.url || res.media?.url)) {
-      const newUrl = (res.url || res.media?.url) as string;
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('slotKey', slotKey);
+      const token = sessionStorage.getItem('cms_admin_token') || localStorage.getItem('cms_admin_token') || '';
+      const response = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        credentials: 'include',
+        body: formData,
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success || !data.url) {
+        throw new Error(data.error || `Upload failed (HTTP ${response.status})`);
+      }
+      const newUrl = data.url as string;
       setSiteSettings((prev) => {
         if (slotKey === 'branding.logo') {
           return { ...prev, logoUrl: newUrl };
@@ -62,10 +74,14 @@ export const MediaLibrary: React.FC = () => {
         const prevSlots = ((prev as any).imageSlots || {}) as Record<string, string>;
         return { ...prev, imageSlots: { ...prevSlots, [slotKey]: newUrl } } as typeof prev;
       });
-      await saveToServer();
-      showToast('Image replaced and published');
-    } else {
-      showToast(res.error || 'Failed to replace image — please try again');
+      if (data.media) {
+        setMediaLibrary((prev) => [data.media, ...prev]);
+      }
+      showToast('Image replaced and saved to Cloudflare R2 & D1');
+    } catch (err: any) {
+      showToast(err?.message || 'Failed to replace image');
+    } finally {
+      setIsUploading(false);
     }
     setReplacingSlotKey(null);
     if (replaceInputRef.current) replaceInputRef.current.value = '';

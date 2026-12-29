@@ -563,8 +563,64 @@ app.post('/api/media/upload', requireAuth, (req, res) => {
           if (fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
         } catch {}
 
+        const mediaId = `med-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`;
+        const now = new Date().toISOString();
+        const altText = path.basename(req.file.originalname, path.extname(req.file.originalname));
+        const slotKey = typeof req.body?.slotKey === 'string' ? req.body.slotKey.trim() : '';
+
+        // Persist media asset metadata in Cloudflare D1 before reporting success
+        if (isD1Configured()) {
+          await queryD1(
+            'INSERT OR REPLACE INTO media_assets (id, original_filename, r2_key, public_url, mime_type, file_size, alt_text, tags_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+            [
+              mediaId,
+              req.file.originalname,
+              r2Res.key,
+              r2Res.url,
+              req.file.mimetype,
+              req.file.size,
+              altText,
+              '[]',
+              now,
+              now,
+            ]
+          );
+
+          // If replacing a specific website image slot, update both website_image_slots and cms_documents atomically
+          if (slotKey) {
+            const parts = slotKey.split('.');
+            const pageId = parts[0] || 'site';
+            const sectionId = parts.slice(1).join('.') || 'default';
+            await queryD1(
+              'INSERT OR REPLACE INTO website_image_slots (slot_key, page_identifier, section_identifier, media_asset_id, public_url, updated_at) VALUES (?, ?, ?, ?, ?, ?);',
+              [slotKey, pageId, sectionId, mediaId, r2Res.url, now]
+            );
+
+            const cmsRes = await queryD1<{ data_json: string }>(
+              'SELECT data_json FROM cms_documents WHERE key = ? LIMIT 1;',
+              ['main']
+            );
+            const currentCms = cmsRes.results[0]?.data_json
+              ? JSON.parse(cmsRes.results[0].data_json)
+              : {};
+            currentCms.siteSettings = currentCms.siteSettings || {};
+            currentCms.siteSettings.imageSlots = {
+              ...(currentCms.siteSettings.imageSlots || {}),
+              [slotKey]: r2Res.url,
+            };
+            if (slotKey === 'branding.logo') {
+              currentCms.siteSettings.logoUrl = r2Res.url;
+            }
+            currentCms.lastUpdated = now;
+            await queryD1(
+              'INSERT OR REPLACE INTO cms_documents (key, data_json, updated_at) VALUES (?, ?, ?);',
+              ['main', JSON.stringify(currentCms), now]
+            );
+          }
+        }
+
         const mediaItem = {
-          id: `med-${Date.now()}`,
+          id: mediaId,
           name: req.file.originalname,
           url: r2Res.url,
           r2Key: r2Res.key,
@@ -572,15 +628,17 @@ app.post('/api/media/upload', requireAuth, (req, res) => {
           bytes: req.file.size,
           type: 'image',
           mimetype: req.file.mimetype,
-          uploadedAt: new Date().toISOString().split('T')[0],
-          altText: path.basename(req.file.originalname, path.extname(req.file.originalname)),
+          uploadedAt: now.split('T')[0],
+          altText,
         };
 
         return res.json({
           success: true,
           url: r2Res.url,
           r2Key: r2Res.key,
+          slotKey: slotKey || undefined,
           storage: 'r2',
+          persistedToD1: isD1Configured(),
           media: mediaItem,
         });
       } catch (r2Err: any) {
