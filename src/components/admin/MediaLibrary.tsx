@@ -53,8 +53,8 @@ export const MediaLibrary: React.FC = () => {
     setIsUploading(true);
     const res = await uploadImageFile(file);
     setIsUploading(false);
-    if (res.success && (res as any).item?.url) {
-      const newUrl = (res as any).item.url as string;
+    if (res.success && (res.url || res.media?.url)) {
+      const newUrl = (res.url || res.media?.url) as string;
       setSiteSettings((prev) => {
         if (slotKey === 'branding.logo') {
           return { ...prev, logoUrl: newUrl };
@@ -64,6 +64,8 @@ export const MediaLibrary: React.FC = () => {
       });
       await saveToServer();
       showToast('Image replaced and published');
+    } else {
+      showToast(res.error || 'Failed to replace image — please try again');
     }
     setReplacingSlotKey(null);
     if (replaceInputRef.current) replaceInputRef.current.value = '';
