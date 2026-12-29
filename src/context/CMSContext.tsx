@@ -1258,6 +1258,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteBlog,
         addMediaItem,
         deleteMediaItem,
+        authFetch,
         uploadImageFile,
         updateDoctorPhotoAndPersist,
         updateImageFieldAndPersist,
