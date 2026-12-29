@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Security Primitives
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email.lower() == 'digiexplodeai9@gmail.com' && request.auth.token.email_verified == true) ||
+        (request.auth.uid == 'ktBCsJ92cegMeLFTb0788BEXnlb2') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validation Helpers
+    function isValidSiteSettings(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.branding is map &&
+             data.contact is map;
+    }
+
+    function isValidBlogPost(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.content is string && data.content.size() <= 60000;
+    }
+
+    function isValidGenericContent(data) {
+      return data.id is string && isValidId(data.id) &&
+             (!('title' in data) || (data.title is string && data.title.size() <= 300)) &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 300));
+    }
+
+    function isValidEnquiry(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+             data.phone is string && data.phone.size() > 0 && data.phone.size() <= 50 &&
+             data.status in ['new', 'contacted', 'scheduled', 'completed', 'cancelled'] &&
+             (!('message' in data) || (data.message is string && data.message.size() <= 3000)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150));
+    }
+
+    // Connection Healthcheck Document
+    match /test/{testId} {
+      allow read: if true;
+    }
+
+    // Website Global Settings
+    match /site_settings/{settingId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSiteSettings(incoming());
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // Medical Blogs & Education
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(blogId) && isValidBlogPost(incoming());
+      allow delete: if isAdmin() && isValidId(blogId);
+    }
+
+    // Clinical Services
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(serviceId) && isValidGenericContent(incoming());
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    // Procedures
+    match /procedures/{procedureId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(procedureId) && isValidGenericContent(incoming());
+      allow delete: if isAdmin() && isValidId(procedureId);
+    }
+
+    // FAQs
+    match /faqs/{faqId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(faqId) && isValidGenericContent(incoming());
+      allow delete: if isAdmin() && isValidId(faqId);
+    }
+
+    // Testimonials
+    match /testimonials/{testimonialId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(testimonialId) && isValidGenericContent(incoming());
+      allow delete: if isAdmin() && isValidId(testimonialId);
+    }
+
+    // Media Library Assets
+    match /media/{mediaId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidId(mediaId) && isValidGenericContent(incoming());
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // Admin Access Management
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+      allow write: if isAdmin() && isValidId(adminId);
+    }
+
+    // Patient Appointment Enquiries
+    match /enquiries/{enquiryId} {
+      allow create: if isValidId(enquiryId) && isValidEnquiry(incoming());
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow update, delete: if isAdmin() && isValidId(enquiryId);
+    }
+  }
+}

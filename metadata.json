@@ -1,0 +1,6 @@
+{
+  "name": "Dr. Akash Gandotra - Gastroenterology & Hepatology Specialist",
+  "description": "Official medical portal of Dr. Akash Gandotra (MBBS, MD Medicine, DM Hepatology PGIMER). Specialist in Liver Care, Gastroenterology, Endoscopy, ERCP & EUS at Livasa Hospital, Mohali.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

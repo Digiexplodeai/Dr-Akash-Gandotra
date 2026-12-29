@@ -1,0 +1,533 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #071D25;
+  --color-navy: #071D25;
+  --color-emerald-deep: #064E47;
+  --color-navy-soft: #064E47;
+  --color-teal: #008F83;
+  --color-teal-deep: #006E65;
+  --color-porcelain: #F7F8F5;
+  --color-ivory: #F7F8F5;
+  --color-ivory-surface: #ECEFE9;
+  --color-mint: #B7E9DC;
+  --color-gold: #C8AD7F;
+  --color-gold-deep: #A68A5C;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+}
+
+@layer base {
+  :root {
+    --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Cormorant Garamond', Georgia, Cambria, 'Times New Roman', serif;
+
+    /* Phase 9 Precision Luxury Healthcare System */
+    --c-midnight: #071D25;
+    --c-emerald: #064E47;
+    --c-teal: #008F83;
+    --c-mint: #B7E9DC;
+    --c-porcelain: #F7F8F5;
+    --c-surface: #ECEFE9;
+    --c-gold: #C8AD7F;
+    --c-ink-muted: #45585F;
+
+    --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  html {
+    background-color: #F7F8F5;
+    color: #071D25;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: #071D25;
+    background-color: #F7F8F5;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+
+  .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.03em;
+  }
+
+  .font-body {
+    font-family: var(--font-body);
+  }
+
+  .font-serif, .font-serif-display, .font-accent-serif {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #008F83;
+    outline-offset: 2px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Subtle Film Grain & Atmospheric Motion                                     */
+/* -------------------------------------------------------------------------- */
+.grain-overlay {
+  position: relative;
+}
+.grain-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  z-index: 1;
+}
+
+@keyframes meshDriftSlow {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2.5%, 2%, 0) scale(1.045);
+  }
+}
+
+@keyframes meshDriftReverse {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5%, -2%, 0) scale(1.04);
+  }
+}
+
+.animate-mesh-slow {
+  animation: meshDriftSlow 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mesh-reverse {
+  animation: meshDriftReverse 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Studio Hero — Seamless Continuous Ambient Lighting Motion                  */
+/* (Automatically paused via data-hero-paused="true" when out of viewport)    */
+/* -------------------------------------------------------------------------- */
+@keyframes heroStudioSpotlight {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(-32px, 24px, 0px) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes heroStudioAtmosphere {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+.hero-studio-spotlight {
+  animation: heroStudioSpotlight 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-studio-atmosphere {
+  animation: heroStudioAtmosphere 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+[data-hero-paused="true"] .hero-studio-spotlight,
+[data-hero-paused="true"] .hero-studio-atmosphere {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-studio-spotlight,
+  .hero-studio-atmosphere,
+  .spec-ambient-liver,
+  .spec-ambient-endoscopy,
+  .spec-ambient-gastro,
+  .spec-ambient-metabolic {
+    animation: none !important;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Core Specialities — Continuous Ambient Medical Visual Motion (8–14s)       */
+/* -------------------------------------------------------------------------- */
+@keyframes specDriftA {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.04) translate3d(-1.5%, -1%, 0); }
+}
+@keyframes specDriftB {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.035) translate3d(1.5%, -1.2%, 0); }
+}
+@keyframes specDriftC {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.03) translate3d(-1%, 1.2%, 0); }
+}
+@keyframes specDriftD {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.045) translate3d(1%, 1%, 0); }
+}
+
+.spec-ambient-liver { animation: specDriftA 12s ease-in-out infinite; }
+.spec-ambient-endoscopy { animation: specDriftB 10s ease-in-out infinite; }
+.spec-ambient-gastro { animation: specDriftC 14s ease-in-out infinite; }
+.spec-ambient-metabolic { animation: specDriftD 11s ease-in-out infinite; }
+
+[data-spec-paused="true"] .spec-ambient-liver,
+[data-spec-paused="true"] .spec-ambient-endoscopy,
+[data-spec-paused="true"] .spec-ambient-gastro,
+[data-spec-paused="true"] .spec-ambient-metabolic {
+  animation-play-state: paused !important;
+}
+
+/* Signature Navbar Entrance (never leaves clip-path active so dropdowns render freely) */
+@keyframes navClipReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-nav-enter {
+  animation: navClipReveal 0.65s var(--ease-expo) backwards;
+}
+
+/* Seamless Dark Keynote Portrait Mask — eliminates rectangular frame edges */
+.portrait-stage-mask,
+.portrait-feather {
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 88% at 52% 44%, #000 58%, rgba(0, 0, 0, 0.85) 74%, transparent 99%),
+    linear-gradient(to top, transparent 0%, #000 18%, #000 96%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 72% 88% at 52% 44%, #000 58%, rgba(0, 0, 0, 0.85) 74%, transparent 99%),
+    linear-gradient(to top, transparent 0%, #000 18%, #000 96%, transparent 100%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 1023px) {
+  .portrait-stage-mask,
+  .portrait-feather {
+    -webkit-mask-image:
+      linear-gradient(to top, transparent 0%, #000 20%, #000 94%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to top, transparent 0%, #000 20%, #000 94%, transparent 100%),
+      linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+/* Atlas seamless dark blend */
+.atlas-vignette {
+  -webkit-mask-image: radial-gradient(ellipse 84% 92% at 50% 50%, #000 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 92% at 50% 50%, #000 68%, transparent 100%);
+}
+
+/* Sliding luxury background-fill CTAs */
+.btn-slide-dark,
+.btn-slide-gold,
+.btn-slide-teal {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: color 0.3s var(--ease-luxury), border-color 0.3s var(--ease-luxury), box-shadow 0.32s var(--ease-luxury);
+}
+.btn-slide-dark::before,
+.btn-slide-gold::before,
+.btn-slide-teal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: translate3d(-101%, 0, 0);
+  transition: transform 0.38s var(--ease-luxury);
+}
+.btn-slide-dark::before {
+  background: #008F83;
+}
+.btn-slide-gold::before {
+  background: #F7F8F5;
+}
+.btn-slide-teal::before {
+  background: #B7E9DC;
+}
+.btn-slide-dark:hover::before,
+.btn-slide-dark:focus-visible::before,
+.btn-slide-gold:hover::before,
+.btn-slide-gold:focus-visible::before,
+.btn-slide-teal:hover::before,
+.btn-slide-teal:focus-visible::before {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Restrained Liquid Glass Panels */
+.glass-dark,
+.glass-navy,
+.glass-panel-dark {
+  background: rgba(7, 29, 37, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(183, 233, 220, 0.16);
+  box-shadow: 0 28px 64px -30px rgba(0, 0, 0, 0.55);
+}
+
+.glass-porcelain,
+.glass-light,
+.glass-panel {
+  background: rgba(247, 248, 245, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(7, 29, 37, 0.08);
+  box-shadow: 0 24px 52px -28px rgba(7, 29, 37, 0.16);
+}
+
+/* Cursor-tracked Spotlight Sheen */
+.editorial-spotlight,
+.spotlight-bento {
+  position: relative;
+  overflow: hidden;
+}
+.editorial-spotlight::before,
+.spotlight-bento::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-luxury);
+  background: radial-gradient(
+    440px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(0, 143, 131, 0.14),
+    transparent 62%
+  );
+  z-index: 2;
+}
+.editorial-spotlight:hover::before,
+.spotlight-bento:hover::before {
+  opacity: 1;
+}
+
+/* Links with crisp underline sweep */
+.link-underline {
+  position: relative;
+}
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.34s var(--ease-luxury);
+}
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Precision anatomical hotspot pulse */
+@keyframes precisionRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  75%, 100% {
+    transform: scale(1.95);
+    opacity: 0;
+  }
+}
+
+.hotspot-ring::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 9999px;
+  border: 1.25px solid rgba(183, 233, 220, 0.85);
+  pointer-events: none;
+  animation: precisionRing 2.6s var(--ease-luxury) infinite;
+}
+
+/* Floating-Label Form Inputs with animated underline trace */
+.editorial-field {
+  position: relative;
+}
+.editorial-field::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, #008F83, #064E47);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.36s var(--ease-luxury);
+  pointer-events: none;
+}
+.editorial-field:focus-within::after {
+  transform: scaleX(1);
+}
+.editorial-field input:focus + label,
+.editorial-field input:not(:placeholder-shown) + label,
+.editorial-field select:focus + label,
+.editorial-field select:valid + label {
+  transform: translate3d(0, -1.2rem, 0) scale(0.84);
+  color: #008F83;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.2s var(--ease-luxury);
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Success checkmark stroke draw */
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.check-draw-path {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: checkDraw 0.5s var(--ease-luxury) 80ms forwards;
+}
+
+/* Bento Card Hover Micro-Interaction */
+.editorial-card-hover {
+  transition: transform 0.36s var(--ease-luxury), border-color 0.28s var(--ease-luxury), background-color 0.28s var(--ease-luxury), box-shadow 0.36s var(--ease-luxury);
+}
+.editorial-card-hover:hover {
+  transform: translate3d(0, -4px, 0);
+}
+.editorial-arrow {
+  transition: transform 0.28s var(--ease-luxury), color 0.25s var(--ease-luxury);
+}
+.group:hover .editorial-arrow {
+  transform: translate3d(4px, 0, 0);
+}
+
+/* Utility surfaces for internal pages */
+.mesh-ivory {
+  background:
+    radial-gradient(ellipse 68% 54% at 88% 10%, rgba(183, 233, 220, 0.34), transparent 62%),
+    radial-gradient(ellipse 46% 42% at 6% 84%, rgba(200, 173, 127, 0.14), transparent 60%),
+    #F7F8F5;
+}
+
+.mesh-midnight {
+  background:
+    radial-gradient(ellipse 64% 56% at 84% 16%, rgba(0, 143, 131, 0.24), transparent 62%),
+    radial-gradient(ellipse 48% 42% at 12% 88%, rgba(6, 78, 71, 0.58), transparent 62%),
+    linear-gradient(180deg, #071D25 0%, #041319 100%);
+}
+
+.editorial-shadow {
+  box-shadow: 0 32px 72px -34px rgba(7, 29, 37, 0.2);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ECEFE9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #071D25;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #008F83;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mesh-slow,
+  .animate-mesh-reverse,
+  .hotspot-ring::before,
+  .check-draw-path,
+  .hero-arch-float,
+  .hero-glow-breath,
+  .hero-credential-float,
+  .hero-light-sweep,
+  .hero-contour-drift,
+  .hero-nav-enter {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    clip-path: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

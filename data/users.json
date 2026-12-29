@@ -1,0 +1,18 @@
+[
+  {
+    "id": "usr-1",
+    "name": "Dr. Akash Gandotra",
+    "email": "admin@drakashgandotra.com",
+    "role": "Super Admin",
+    "passwordHash": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+    "createdAt": "2026-01-01"
+  },
+  {
+    "id": "usr-2",
+    "name": "Livasa Practice Admin",
+    "email": "editor@livasa.com",
+    "role": "Editor",
+    "passwordHash": "8c566200030685bb26f44a3cb65b7c1dd0f30f400d1618ae85985b60ad01f8db",
+    "createdAt": "2026-02-01"
+  }
+]

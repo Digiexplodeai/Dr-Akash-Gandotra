@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global website configuration, doctor profile, contact details and hero settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "branding": { "type": "object", "description": "Branding, doctor titles, logo" },
+        "contact": { "type": "object", "description": "Phone numbers, email, addresses, WhatsApp" },
+        "hero": { "type": "object", "description": "Homepage hero content" },
+        "doctor": { "type": "object", "description": "Doctor qualifications, biography and photo" },
+        "seo": { "type": "object", "description": "Meta titles, descriptions, keywords" },
+        "footer": { "type": "object", "description": "Footer badges, disclaimer, legal notes" },
+        "navigation": { "type": "array", "description": "Navigation links and ordering" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "branding", "contact"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Medical articles and gastro educational guides",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "readTime": { "type": "string", "maxLength": 50 },
+        "date": { "type": "string", "maxLength": 50 },
+        "excerpt": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "author": { "type": "string", "maxLength": 100 },
+        "tags": { "type": "array" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "content"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Gastroenterology and hepatology clinical services",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "icon": { "type": "string", "maxLength": 100 },
+        "features": { "type": "array" },
+        "category": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title"]
+    },
+    "Procedure": {
+      "title": "Procedure",
+      "description": "Advanced endoscopic, ERCP, EUS and diagnostic procedures",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "slug": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "indication": { "type": "string", "maxLength": 1000 },
+        "shortDescription": { "type": "string", "maxLength": 2000 },
+        "preparation": { "type": "string", "maxLength": 5000 },
+        "duration": { "type": "string", "maxLength": 100 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "title"]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Patient frequently asked questions",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "question": { "type": "string", "maxLength": 500 },
+        "answer": { "type": "string", "maxLength": 5000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" },
+        "active": { "type": "boolean" }
+      },
+      "required": ["id", "question", "answer"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Patient reviews and verified experiences",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "condition": { "type": "string", "maxLength": 200 },
+        "quote": { "type": "string", "maxLength": 3000 },
+        "rating": { "type": "number" },
+        "location": { "type": "string", "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 50 },
+        "verified": { "type": "boolean" },
+        "approved": { "type": "boolean" }
+      },
+      "required": ["id", "name", "quote"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Patient consultation and appointment booking enquiries",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 150 },
+        "phone": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "maxLength": 150 },
+        "preferredDate": { "type": "string", "maxLength": 50 },
+        "preferredTime": { "type": "string", "maxLength": 50 },
+        "procedure": { "type": "string", "maxLength": 150 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "contacted", "scheduled", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "phone", "status", "createdAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "Uploaded image assets and document metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 255 },
+        "url": { "type": "string", "maxLength": 2000 },
+        "size": { "type": "string", "maxLength": 50 },
+        "type": { "type": "string", "maxLength": 50 },
+        "uploadedAt": { "type": "string", "maxLength": 64 },
+        "altText": { "type": "string", "maxLength": 255 }
+      },
+      "required": ["id", "name", "url"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized administrator user profile",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global website configuration and content settings"
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Medical articles and gastro health blogs"
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Clinical hepatology and gastroenterology services"
+    },
+    "/procedures/{procedureId}": {
+      "schema": { "$ref": "#/entities/Procedure" },
+      "description": "Endoscopic, ERCP, EUS and surgical procedures"
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FAQ" },
+      "description": "Patient frequently asked questions"
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Patient testimonials and verified reviews"
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Appointment bookings and patient consultation inquiries"
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Media library assets and images"
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Authorized administrator profiles and roles"
+    }
+  }
+}
