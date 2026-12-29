@@ -26,6 +26,7 @@ export const MediaLibrary: React.FC = () => {
     siteSettings,
     setSiteSettings,
     saveToServer,
+    authFetch,
     blogs,
   } = useCMS();
   const [activeView, setActiveView] = useState<'website' | 'all'>('website');
@@ -55,11 +56,8 @@ export const MediaLibrary: React.FC = () => {
       const formData = new FormData();
       formData.append('file', file);
       formData.append('slotKey', slotKey);
-      const token = sessionStorage.getItem('cms_admin_token') || localStorage.getItem('cms_admin_token') || '';
-      const response = await fetch('/api/media/upload', {
+      const response = await authFetch('/api/media/upload', {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        credentials: 'include',
         body: formData,
       });
       const data = await response.json().catch(() => ({}));
