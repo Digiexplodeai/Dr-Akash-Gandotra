@@ -43,18 +43,8 @@ if (!fs.existsSync(dataDir)) {
 app.use('/uploads', express.static(publicUploadsDir));
 app.use('/uploads', express.static(uploadsDir));
 
-// Configure Multer for secure direct device uploads (saves to public/uploads)
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => {
-    cb(null, publicUploadsDir);
-  },
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeBase = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 30);
-    const uniqueSuffix = Date.now() + '-' + crypto.randomBytes(4).toString('hex');
-    cb(null, `${safeBase}-${uniqueSuffix}${ext}`);
-  },
-});
+// Configure Multer with memory storage (never writes to read-only serverless disk)
+const storage = multer.memoryStorage();
 
 const upload = multer({
   storage,
@@ -561,7 +551,7 @@ app.post('/api/media/upload', requireAuth, (req, res) => {
 
     if (isR2Configured()) {
       try {
-        const buffer = fs.readFileSync(req.file.path);
+        const buffer = req.file.buffer || fs.readFileSync(req.file.path);
         const r2Res = await uploadToR2({
           buffer,
           originalFilename: req.file.originalname,

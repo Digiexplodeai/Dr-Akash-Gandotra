@@ -777,20 +777,7 @@ export const CMSProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         if (!fileUrl) {
-          const dataUrl = await readFileAsDataUrl(file);
-          if (!dataUrl) throw new Error('Could not read image file.');
-          fileUrl = dataUrl;
-          newMedia = {
-            id: `med-${Date.now()}`,
-            name: file.name,
-            url: dataUrl,
-            size: `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
-            bytes: file.size,
-            type: 'image',
-            mimetype: file.type,
-            uploadedAt: new Date().toISOString().split('T')[0],
-            altText: file.name.replace(/\.[^/.]+$/, ''),
-          };
+          throw new Error('Upload to Cloudflare R2 failed. Please sign in and try again.');
         }
 
         if (newMedia) {
