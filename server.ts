@@ -6,6 +6,7 @@ import multer from 'multer';
 import dotenv from 'dotenv';
 import { createServer as createViteServer } from 'vite';
 import { isR2Configured, uploadToR2, deleteFromR2 } from './lib/r2';
+import { isD1Configured, queryD1 } from './lib/d1';
 
 dotenv.config({ path: '.env.local' });
 
@@ -400,8 +401,25 @@ app.post('/api/auth/users', requireAuth, (req, res) => {
   res.json({ success: true, user: safeUser });
 });
 
-// CMS Content: GET (Publicly accessible for website rendering)
-app.get('/api/cms/content', (_req, res) => {
+// CMS Content: GET (Publicly accessible — Cloudflare D1 is authoritative when configured)
+app.get('/api/cms/content', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  if (isD1Configured()) {
+    try {
+      const result = await queryD1<{ data_json: string }>(
+        'SELECT data_json FROM cms_documents WHERE key = ? LIMIT 1;',
+        ['main']
+      );
+      if (result.results[0]?.data_json) {
+        return res.json(JSON.parse(result.results[0].data_json));
+      }
+    } catch (err: any) {
+      console.error('D1 CMS read error:', err?.message || err);
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(503).json({ error: 'Cloudflare D1 read failed.' });
+      }
+    }
+  }
   try {
     if (fs.existsSync(cmsDataFile)) {
       const data = JSON.parse(fs.readFileSync(cmsDataFile, 'utf-8'));
@@ -413,23 +431,68 @@ app.get('/api/cms/content', (_req, res) => {
   return res.json({ notInitialized: true });
 });
 
-// CMS Content: POST (Save/Publish changes from admin panel)
-app.post('/api/cms/content', requireAuth, (req, res) => {
+// CMS Content: POST (Save/Publish changes — persists to Cloudflare D1 + website_image_slots)
+app.post('/api/cms/content', requireAuth, async (req, res) => {
   try {
     const content = req.body;
     if (!content || typeof content !== 'object') {
       return res.status(400).json({ error: 'Invalid content data payload.' });
     }
-    // Add updated metadata
-    content.lastUpdated = new Date().toISOString();
+    const now = new Date().toISOString();
+    content.lastUpdated = now;
+
+    if (isD1Configured()) {
+      await queryD1(
+        'INSERT OR REPLACE INTO cms_documents (key, data_json, updated_at) VALUES (?, ?, ?);',
+        ['main', JSON.stringify(content), now]
+      );
+
+      const slots = (content?.siteSettings?.imageSlots || {}) as Record<string, string>;
+      for (const [slotKey, publicUrl] of Object.entries(slots)) {
+        if (!publicUrl) continue;
+        const parts = slotKey.split('.');
+        const pageId = parts[0] || 'site';
+        const sectionId = parts.slice(1).join('.') || 'default';
+        await queryD1(
+          'INSERT OR REPLACE INTO website_image_slots (slot_key, page_identifier, section_identifier, media_asset_id, public_url, updated_at) VALUES (?, ?, ?, NULL, ?, ?);',
+          [slotKey, pageId, sectionId, String(publicUrl), now]
+        );
+      }
+
+      // Read back authoritative record from D1 to confirm persistence
+      const verify = await queryD1<{ data_json: string }>(
+        'SELECT data_json FROM cms_documents WHERE key = ? LIMIT 1;',
+        ['main']
+      );
+      if (!verify.results[0]?.data_json) {
+        throw new Error('D1 verification read-back failed.');
+      }
+
+      // Keep local dev mirror updated only outside production
+      if (process.env.NODE_ENV !== 'production') {
+        try {
+          fs.writeFileSync(cmsDataFile, JSON.stringify(content, null, 2));
+          fs.writeFileSync(publicCmsDataFile, JSON.stringify(content, null, 2));
+        } catch {}
+      }
+
+      return res.json({ success: true, storage: 'd1', lastUpdated: now });
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      return res.status(503).json({
+        error: 'Cloudflare D1 is not configured in production. Local JSON fallback is disabled.',
+      });
+    }
+
     fs.writeFileSync(cmsDataFile, JSON.stringify(content, null, 2));
     try {
       fs.writeFileSync(publicCmsDataFile, JSON.stringify(content, null, 2));
     } catch {}
-    return res.json({ success: true, lastUpdated: content.lastUpdated });
+    return res.json({ success: true, storage: 'local', lastUpdated: now });
   } catch (err: any) {
-    console.error('Failed saving CMS content:', err);
-    return res.status(500).json({ error: 'Failed to write content to storage.' });
+    console.error('Failed saving CMS content:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to persist CMS content to Cloudflare D1.' });
   }
 });
 
