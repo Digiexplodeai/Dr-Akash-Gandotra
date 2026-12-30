@@ -212,7 +212,11 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
               </div>
               <div className="flex justify-between gap-4 py-1.5 border-b border-[#071D25]/10">
                 <span className="text-[#45585F]">Location</span>
-                <span className="font-semibold text-right">{hospital}, Mohali</span>
+                <span className="font-semibold text-right">
+                  {clinic === 'MEDCLIC CLINICS'
+                    ? 'MEDCLIC CLINICS — SCO 26, Phase 11, Mohali'
+                    : `${hospital}, Mohali`}
+                </span>
               </div>
               <div className="flex justify-between gap-4 py-1.5 border-b border-[#071D25]/10">
                 <span className="text-[#45585F]">Preferred Date</span>
