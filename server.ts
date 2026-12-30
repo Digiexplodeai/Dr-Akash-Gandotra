@@ -724,31 +724,104 @@ function saveAppointments(apts: any[]) {
   fs.writeFileSync(appointmentsFile, JSON.stringify(apts, null, 2));
 }
 
-app.get('/api/enquiries', requireAuth, (_req, res) => {
+app.get('/api/enquiries', requireAuth, async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
+  if (isD1Configured()) {
+    try {
+      const result = await queryD1<any>(
+        'SELECT id, name, phone, email, condition, preferred_date, message, status, internal_notes, created_at FROM appointments ORDER BY created_at DESC;'
+      );
+      const mapped = (result.results || []).map((r: any) => ({
+        id: r.id,
+        fullName: r.name || '',
+        mobile: r.phone || '',
+        email: r.email || '',
+        reason: r.condition || '',
+        preferredDate: r.preferred_date || '',
+        message: r.message || '',
+        status: r.status || 'NEW',
+        internalNotes: r.internal_notes || '',
+        createdAt: r.created_at || '',
+      }));
+      return res.json(mapped);
+    } catch (err: any) {
+      console.error('D1 enquiries read error:', err?.message || err);
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(503).json({ error: 'Cloudflare D1 read failed.' });
+      }
+    }
+  }
   res.json(getAppointments());
 });
 
-app.post('/api/enquiries', (req, res) => {
+app.post('/api/enquiries', async (req, res) => {
   const aptData = req.body;
   if (!aptData.fullName || !aptData.mobile) {
     return res.status(400).json({ error: 'Name and mobile number are required.' });
   }
+  const id = `apt-${Date.now().toString().slice(-6)}`;
+  const createdAt = new Date().toISOString();
+  const status = 'NEW';
+  const msgWithTime = aptData.preferredTime
+    ? `${aptData.message || ''}${aptData.message ? ' | ' : ''}Slot: ${aptData.preferredTime}`
+    : aptData.message || '';
+
+  if (isD1Configured()) {
+    try {
+      await queryD1(
+        'INSERT INTO appointments (id, name, phone, email, condition, preferred_date, message, status, internal_notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);',
+        [
+          id,
+          String(aptData.fullName).trim(),
+          String(aptData.mobile).trim(),
+          String(aptData.email || '').trim(),
+          String(aptData.reason || '').trim(),
+          String(aptData.preferredDate || '').trim(),
+          msgWithTime,
+          status,
+          '',
+          createdAt,
+        ]
+      );
+      return res.json({ success: true, storage: 'd1', id });
+    } catch (err: any) {
+      console.error('D1 enquiry insert error:', err?.message || err);
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(500).json({ error: 'Failed to save appointment to Cloudflare D1.' });
+      }
+    }
+  }
+
   const apts = getAppointments();
   const newApt = {
     ...aptData,
-    id: `apt-${Date.now().toString().slice(-6)}`,
-    createdAt: new Date().toISOString(),
-    status: 'NEW',
+    id,
+    createdAt,
+    status,
     internalNotes: '',
   };
   apts.unshift(newApt);
   saveAppointments(apts);
-  res.json({ success: true, id: newApt.id });
+  res.json({ success: true, storage: 'local', id });
 });
 
-app.put('/api/enquiries/:id', requireAuth, (req, res) => {
+app.put('/api/enquiries/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
   const { status, internalNotes } = req.body;
+  if (isD1Configured()) {
+    try {
+      await queryD1(
+        'UPDATE appointments SET status = COALESCE(?, status), internal_notes = COALESCE(?, internal_notes) WHERE id = ?;',
+        [status ?? null, internalNotes ?? null, id]
+      );
+      return res.json({ success: true, storage: 'd1' });
+    } catch (err: any) {
+      console.error('D1 enquiry update error:', err?.message || err);
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(500).json({ error: 'Failed to update appointment in Cloudflare D1.' });
+      }
+    }
+  }
   const apts = getAppointments();
   const idx = apts.findIndex((a) => a.id === id);
   if (idx === -1) {
@@ -760,8 +833,19 @@ app.put('/api/enquiries/:id', requireAuth, (req, res) => {
   res.json({ success: true, enquiry: apts[idx] });
 });
 
-app.delete('/api/enquiries/:id', requireAuth, (req, res) => {
+app.delete('/api/enquiries/:id', requireAuth, async (req, res) => {
   const { id } = req.params;
+  if (isD1Configured()) {
+    try {
+      await queryD1('DELETE FROM appointments WHERE id = ?;', [id]);
+      return res.json({ success: true, storage: 'd1' });
+    } catch (err: any) {
+      console.error('D1 enquiry delete error:', err?.message || err);
+      if (process.env.NODE_ENV === 'production') {
+        return res.status(500).json({ error: 'Failed to delete appointment from Cloudflare D1.' });
+      }
+    }
+  }
   let apts = getAppointments();
   apts = apts.filter((a) => a.id !== id);
   saveAppointments(apts);
