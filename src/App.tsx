@@ -79,12 +79,13 @@ export default function App() {
   };
 
   const renderCurrentPage = () => {
-    if (currentPath.startsWith('/blog/')) {
-      const slug = currentPath.replace('/blog/', '');
+    const pathname = currentPath.split('?')[0] || '/';
+    if (pathname.startsWith('/blog/')) {
+      const slug = pathname.replace('/blog/', '');
       return <BlogPost slug={slug} onNavigate={navigateTo} />;
     }
 
-    switch (currentPath) {
+    switch (pathname) {
       case '/':
         return <Home onNavigate={navigateTo} />;
       case '/about':
