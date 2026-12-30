@@ -54,14 +54,23 @@ export const EnquiriesManager: React.FC = () => {
     }
   };
 
+  const getClinicLabel = (a: AppointmentRequest): string => {
+    const direct = (a as any).clinic;
+    if (direct && typeof direct === 'string') return direct;
+    const match = (a.message || '').match(/Location:\s*([^|]+)/i);
+    if (match?.[1]?.trim()) return match[1].trim();
+    return '—';
+  };
+
   const exportCSV = () => {
-    const headers = ['ID', 'Date', 'Full Name', 'Mobile', 'Email', 'Preferred Date', 'Time', 'Concern', 'Status'];
+    const headers = ['ID', 'Date', 'Full Name', 'Mobile', 'Email', 'Clinic', 'Preferred Date', 'Time', 'Concern', 'Status'];
     const rows = appointments.map((a) => [
       a.id,
       a.createdAt || '',
       `"${a.fullName}"`,
       `"${a.mobile}"`,
       `"${a.email || ''}"`,
+      `"${getClinicLabel(a)}"`,
       `"${a.preferredDate || ''}"`,
       `"${a.preferredTime || ''}"`,
       `"${(a.reason || '').replace(/"/g, '""')}"`,
@@ -206,6 +215,23 @@ export const EnquiriesManager: React.FC = () => {
                         <span>Pref: {item.preferredDate} {item.preferredTime ? `at ${item.preferredTime}` : ''}</span>
                       </div>
                     )}
+                    {(() => {
+                      const clinic = getClinicLabel(item);
+                      const isMedclic = clinic.toUpperCase().includes('MEDCLIC');
+                      return (
+                        <span
+                          className={`inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-bold border ${
+                            isMedclic
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : clinic === '—'
+                              ? 'bg-gray-50 text-gray-500 border-gray-200'
+                              : 'bg-emerald-50 text-[#064E47] border-emerald-200'
+                          }`}
+                        >
+                          {clinic}
+                        </span>
+                      );
+                    })()}
                   </div>
 
                   {item.reason && (
