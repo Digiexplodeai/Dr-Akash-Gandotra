@@ -59,6 +59,7 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
   const [formData, setFormData] = useState({
+    clinic: 'Livasa Hospital' as 'Livasa Hospital' | 'MEDCLIC CLINICS',
     fullName: '',
     mobile: '',
     preferredDate: tomorrow,
@@ -99,7 +100,7 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
         preferredTime: formData.preferredTime,
         reason: formData.reason,
         patientType: 'New Patient',
-        message: 'Submitted via homepage OPD booking panel.',
+        message: `Location: ${formData.clinic} | Submitted via homepage OPD booking panel.`,
       });
       setConfirmedId(id);
     } catch (err) {
@@ -316,7 +317,8 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
                   </h3>
                   <p className="text-[14.5px] text-[#45585F] max-w-sm leading-relaxed">
                     Thank you, <span className="font-bold text-[#071D25]">{formData.fullName}</span>.
-                    Our OPD desk will reach out to confirm your slot for{' '}
+                    Our desk will confirm your request at{' '}
+                    <span className="font-bold text-[#071D25]">{formData.clinic}</span> for{' '}
                     <span className="font-bold text-[#071D25]">{formData.preferredDate}</span>.
                   </p>
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#008F83] tabular-nums">
@@ -359,6 +361,46 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
                       <span>{errorMsg}</span>
                     </div>
                   )}
+
+                  {/* Mandatory Clinic Location Selector */}
+                  <div className="space-y-2">
+                    <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#071D25]/70">
+                      Consultation Location *
+                    </label>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(['Livasa Hospital', 'MEDCLIC CLINICS'] as const).map((loc) => {
+                        const selected = formData.clinic === loc;
+                        return (
+                          <button
+                            key={loc}
+                            type="button"
+                            onClick={() =>
+                              setFormData((f) => ({
+                                ...f,
+                                clinic: loc,
+                                preferredTime:
+                                  loc === 'MEDCLIC CLINICS'
+                                    ? 'Evening (05:30 PM - 07:30 PM)'
+                                    : 'Morning (09:00 AM - 12:00 PM)',
+                              }))
+                            }
+                            className={`px-3.5 py-2.5 rounded-xl border text-[12.5px] font-bold transition-colors text-center ${
+                              selected
+                                ? 'bg-[#064E47] border-[#064E47] text-white'
+                                : 'bg-white border-[#071D25]/15 text-[#071D25] hover:border-[#008F83]'
+                            }`}
+                          >
+                            {loc}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-[12px] text-[#008F83] font-medium">
+                      {formData.clinic === 'MEDCLIC CLINICS'
+                        ? 'SCO 26, Phase 11, Mohali · Evening Consultation: 5:30 PM – 7:30 PM | By Prior Appointment Only.'
+                        : `${hospital}, ${room}, Sector 71, Mohali`}
+                    </p>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="editorial-field relative pt-3">
