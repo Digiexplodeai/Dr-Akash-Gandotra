@@ -88,7 +88,7 @@ export const DoctorProfileSection: React.FC<DoctorProfileSectionProps> = ({ onNa
                   <p className="text-[11px] font-semibold text-[#C8AD7F] text-right">
                     {hospital}
                     <br />
-                    OPD Room 204
+                    OPD Room No. 20
                   </p>
                 </div>
               </CinematicImageMask>

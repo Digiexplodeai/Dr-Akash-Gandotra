@@ -42,7 +42,7 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
   const { doctorProfile, siteSettings, clinicSchedule, addAppointment } = useCMS();
 
   const hospital = clinicSchedule?.hospitalName || doctorProfile?.hospital || 'Livasa Hospital';
-  const room = clinicSchedule?.opdRoom || 'OPD Block, Room 204';
+  const room = clinicSchedule?.opdRoom || 'OPD Block, Room No. 20';
   const address =
     clinicSchedule?.address ||
     siteSettings?.address ||

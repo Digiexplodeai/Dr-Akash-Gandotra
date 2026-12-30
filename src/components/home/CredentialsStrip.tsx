@@ -11,7 +11,7 @@ import { GraduationCap, Award, Building2, Globe2 } from 'lucide-react';
 export const CredentialsStrip: React.FC = () => {
   const { doctorProfile, clinicSchedule } = useCMS();
   const hospital = clinicSchedule?.hospitalName || doctorProfile?.hospital || 'Livasa Hospital';
-  const room = clinicSchedule?.opdRoom || 'OPD Block, Room 204';
+  const room = clinicSchedule?.opdRoom || 'OPD Block, Room No. 20';
 
   const items = [
     {

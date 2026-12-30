@@ -397,7 +397,7 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
                     <MapPin className="w-4 h-4 text-[#C8AD7F] mt-0.5 shrink-0" />
                     <div>
                       <p className="font-semibold text-[#F7F8F5]">{hospital}</p>
-                      <p>{clinicSchedule?.opdRoom || 'OPD Block, Room 204'}, Sector 71, Mohali</p>
+                      <p>{clinicSchedule?.opdRoom || 'OPD Block, Room No. 20'}, Sector 71, Mohali</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 tabular-nums">

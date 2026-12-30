@@ -329,7 +329,7 @@ export const Hepatology: React.FC<HepatologyProps> = ({ onNavigate }) => {
                 'DM Hepatology — PGIMER Chandigarh',
                 'Fatty Liver & Cirrhosis Management',
                 'Therapeutic ERCP & EUS Specialist',
-                `${hospital} — OPD Room 204`,
+                `${hospital} — OPD Room No. 20`,
               ].map((line) => (
                 <div key={line} className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#008F83] shrink-0" />

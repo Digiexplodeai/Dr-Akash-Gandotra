@@ -521,7 +521,7 @@ export const LiverClinicalHubVisual: React.FC<LiverClinicalHubVisualProps> = ({
             <span>DM Hepatology • PGIMER Chandigarh</span>
           </div>
           <span className="font-mono text-[#C6A674] text-[10px]">
-            OPD Block 204 • Sector 71, Mohali
+            OPD Block, Room No. 20 • Sector 71, Mohali
           </span>
         </div>
       </div>

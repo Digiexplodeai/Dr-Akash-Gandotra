@@ -67,7 +67,7 @@ export const About: React.FC<AboutProps> = ({ onNavigate }) => {
                   {hospital}
                 </p>
                 <p className="text-[13px] text-[#B7E9DC]/85 mt-1">
-                  {doctorProfile.location} · OPD Block, Room 204
+                  {doctorProfile.location} · OPD Block, Room No. 20
                 </p>
               </div>
             </div>

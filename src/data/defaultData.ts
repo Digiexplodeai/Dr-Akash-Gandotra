@@ -660,7 +660,7 @@ export const initialGallery: GalleryItem[] = [
 export const initialClinicSchedule: ClinicSchedule = {
   isOpenOverride: "AUTO",
   hospitalName: "Livasa Hospital",
-  opdRoom: "OPD Block, Room 204 — Department of Gastroenterology & Hepatology",
+  opdRoom: "OPD Block, Room No. 20 — Department of Gastroenterology & Hepatology",
   address: "Sector 71, Mohali, Punjab 160071 (Chandigarh Tricity)",
   city: "Mohali, Punjab",
   phone: "+91 172 500 0000",

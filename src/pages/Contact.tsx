@@ -106,6 +106,24 @@ export const Contact: React.FC = () => {
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Open Directions on Maps</span>
               </a>
+
+              <div className="pt-6 border-t border-white/10 space-y-2.5 text-[13.5px] text-[#B7E9DC]/85">
+                <p className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#C8AD7F]">
+                  Evening Consultation
+                </p>
+                <p className="font-heading text-[20px] font-bold text-[#F7F8F5]">MEDCLIC CLINICS</p>
+                <p>SCO 26, Phase 11, Mohali</p>
+                <p className="tabular-nums">5:30 PM – 7:30 PM · By Prior Appointment Only</p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=MEDCLIC+CLINICS+SCO+26+Phase+11+Mohali"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#C8AD7F] hover:text-white text-[12px] font-semibold pt-1"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Get Directions</span>
+                </a>
+              </div>
             </div>
           </CinematicReveal>
 

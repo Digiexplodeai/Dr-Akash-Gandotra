@@ -65,7 +65,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
   const qualifications =
     doctorProfile?.qualifications || 'MBBS, MD Medicine, DM Hepatology (PGIMER)';
   const hospital = clinicSchedule?.hospitalName || doctorProfile?.hospital || 'Livasa Hospital';
-  const room = clinicSchedule?.opdRoom || 'OPD Block, Room 204';
+  const room = clinicSchedule?.opdRoom || 'OPD Block, Room No. 20';
 
   // Pause continuous ambient motion when hero leaves the viewport
   useEffect(() => {

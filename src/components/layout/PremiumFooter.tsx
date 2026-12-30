@@ -22,7 +22,7 @@ export const PremiumFooter: React.FC<PremiumFooterProps> = ({
     clinicSchedule?.address ||
     siteSettings?.address ||
     'Sector 71, Mohali, Punjab 160071';
-  const room = clinicSchedule?.opdRoom || 'OPD Block, Room 204';
+  const room = clinicSchedule?.opdRoom || 'OPD Block, Room No. 20';
   const phone = clinicSchedule?.phone || siteSettings?.primaryPhone || '+91 172 500 0000';
   const email = clinicSchedule?.email || siteSettings?.email || 'dr.akashgandotra@livasa.com';
   const mapsUrl =
