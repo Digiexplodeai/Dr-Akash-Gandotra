@@ -146,8 +146,8 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-stretch">
-          {/* Left: Verified Hospital OPD Card */}
-          <CinematicReveal delay={0.08} className="lg:col-span-6 flex">
+          {/* Left: Verified Hospital OPD Card + Evening Consultation Card */}
+          <CinematicReveal delay={0.08} className="lg:col-span-6 flex flex-col gap-5">
             <div className="w-full rounded-[28px] glass-dark overflow-hidden flex flex-col">
               <div className="relative h-52 sm:h-60 overflow-hidden bg-[#071D25]">
                 <img
@@ -259,6 +259,36 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
                       </motion.div>
                     )}
                   </AnimatePresence>
+                </div>
+              </div>
+            </div>
+
+            {/* Second Location: MEDCLIC CLINICS (Evening Consultation) */}
+            <div className="w-full rounded-[28px] glass-dark overflow-hidden p-6 sm:p-7 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-heading font-bold text-[20px] sm:text-[22px] tracking-[-0.02em] text-[#F7F8F5]">
+                  MEDCLIC CLINICS
+                </p>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=MEDCLIC+CLINICS+SCO+26+Phase+11+Mohali"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline inline-flex items-center gap-1.5 text-[12px] font-bold text-[#B7E9DC] hover:text-white transition-colors"
+                >
+                  Directions
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+              <div className="space-y-3 text-[14px] text-[#F7F8F5]/82">
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-[#B7E9DC] mt-0.5 shrink-0" />
+                  <p className="text-[#F7F8F5]">SCO 26, Phase 11, Mohali</p>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Clock className="w-4 h-4 text-[#B7E9DC] mt-0.5 shrink-0" />
+                  <p className="tabular-nums">
+                    <span className="text-[#F7F8F5] font-bold">By Prior Appointment Only:</span> 5:30 PM – 7:30 PM
+                  </p>
                 </div>
               </div>
             </div>

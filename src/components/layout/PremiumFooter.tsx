@@ -176,6 +176,19 @@ export const PremiumFooter: React.FC<PremiumFooterProps> = ({
                   {email}
                 </a>
               </div>
+              <div className="pt-3 mt-3 border-t border-white/10 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B7E9DC]">
+                  MEDCLIC CLINICS (Evening)
+                </p>
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#008F83] mt-0.5 shrink-0" />
+                  <p>SCO 26, Phase 11, Mohali</p>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="w-3.5 h-3.5 text-[#008F83] mt-0.5 shrink-0" />
+                  <p className="tabular-nums">5:30 PM – 7:30 PM · By Prior Appointment Only</p>
+                </div>
+              </div>
               <a
                 href={mapsUrl}
                 target="_blank"
