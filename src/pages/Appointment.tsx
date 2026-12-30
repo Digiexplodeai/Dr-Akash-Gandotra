@@ -30,6 +30,13 @@ const TIME_SLOT_OPTIONS = [
   { value: 'Evening (03:00 PM - 05:00 PM)', label: 'Evening (03:00 PM – 05:00 PM)' },
 ];
 
+const MEDCLIC_TIME_SLOTS = [
+  {
+    value: 'Evening (05:30 PM - 07:30 PM)',
+    label: 'Evening (05:30 PM – 07:30 PM) — By Prior Appointment',
+  },
+];
+
 const REASON_OPTIONS = [
   { value: 'Liver Health / Fatty Liver / LFT Review', label: 'Liver Health / Fatty Liver / LFT Review' },
   { value: 'Severe Acidity / Reflux / GERD', label: 'Acidity / Reflux / GERD' },
@@ -46,13 +53,25 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
   const today = new Date().toISOString().split('T')[0];
   const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
+  const initialClinic: 'Livasa Hospital' | 'MEDCLIC CLINICS' =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('clinic') === 'MEDCLIC CLINICS'
+      ? 'MEDCLIC CLINICS'
+      : 'Livasa Hospital';
+
+  const [clinic, setClinic] = useState<'Livasa Hospital' | 'MEDCLIC CLINICS'>(initialClinic);
+  const activeTimeSlots = clinic === 'MEDCLIC CLINICS' ? MEDCLIC_TIME_SLOTS : TIME_SLOT_OPTIONS;
+
   const [formData, setFormData] = useState({
     fullName: '',
     mobile: '',
     email: '',
     age: '35',
     preferredDate: tomorrow,
-    preferredTime: TIME_SLOT_OPTIONS[0].value,
+    preferredTime:
+      initialClinic === 'MEDCLIC CLINICS'
+        ? MEDCLIC_TIME_SLOTS[0].value
+        : TIME_SLOT_OPTIONS[0].value,
     reason: REASON_OPTIONS[0].value,
     patientType: 'New Patient' as 'New Patient' | 'Follow-up Consultation',
     message: '',
@@ -91,6 +110,10 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
 
     setIsSubmitting(true);
     try {
+      const fullMessage = formData.message.trim()
+        ? `Location: ${clinic} | ${formData.message.trim()}`
+        : `Location: ${clinic}`;
+
       const confirmedId = await addAppointment({
         fullName: trimmedName,
         mobile: formData.mobile.trim(),
@@ -100,7 +123,7 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
         preferredTime: formData.preferredTime,
         reason: formData.reason,
         patientType: formData.patientType,
-        message: formData.message.trim(),
+        message: fullMessage,
       });
 
       setSubmittedBooking({
@@ -113,7 +136,7 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
         preferredTime: formData.preferredTime,
         reason: formData.reason,
         patientType: formData.patientType,
-        message: formData.message.trim(),
+        message: fullMessage,
         createdAt: new Date().toISOString(),
         status: 'NEW',
       });
@@ -242,6 +265,46 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
                 </p>
               </div>
 
+              {/* Mandatory Consultation Location Toggle */}
+              <div className="space-y-2">
+                <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#071D25]/70">
+                  Consultation Location *
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {(['Livasa Hospital', 'MEDCLIC CLINICS'] as const).map((loc) => {
+                    const selected = clinic === loc;
+                    return (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => {
+                          setClinic(loc);
+                          setFormData((f) => ({
+                            ...f,
+                            preferredTime:
+                              loc === 'MEDCLIC CLINICS'
+                                ? MEDCLIC_TIME_SLOTS[0].value
+                                : TIME_SLOT_OPTIONS[0].value,
+                          }));
+                        }}
+                        className={`px-4 py-3 rounded-xl border text-[13px] font-bold transition-colors text-center ${
+                          selected
+                            ? 'bg-[#064E47] border-[#064E47] text-white'
+                            : 'bg-white border-[#071D25]/15 text-[#071D25] hover:border-[#008F83]'
+                        }`}
+                      >
+                        {loc}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[12.5px] text-[#008F83] font-medium">
+                  {clinic === 'MEDCLIC CLINICS'
+                    ? 'SCO 26, Phase 11, Mohali · Evening Consultation: 5:30 PM – 7:30 PM | By Prior Appointment Only.'
+                    : `${hospital}, ${clinicSchedule?.opdRoom || 'OPD Block, Room No. 20'}, Sector 71, Mohali`}
+                </p>
+              </div>
+
               {errorMessage && (
                 <div
                   role="alert"
@@ -329,15 +392,22 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <CustomSelect
-                    id="apt-slot"
-                    label="Preferred Time Slot"
-                    value={formData.preferredTime}
-                    options={TIME_SLOT_OPTIONS}
-                    onChange={(value) => setFormData({ ...formData, preferredTime: value })}
-                    variant="boxed"
-                    required
-                  />
+                  <div>
+                    <CustomSelect
+                      id="apt-slot"
+                      label="Preferred Time Slot"
+                      value={formData.preferredTime}
+                      options={activeTimeSlots}
+                      onChange={(value) => setFormData({ ...formData, preferredTime: value })}
+                      variant="boxed"
+                      required
+                    />
+                    {clinic === 'MEDCLIC CLINICS' && (
+                      <p className="text-[11.5px] text-[#008F83] font-medium mt-1">
+                        Subject to admin confirmation
+                      </p>
+                    )}
+                  </div>
                   <CustomSelect
                     id="apt-reason"
                     label="Consultation Area"
@@ -396,15 +466,30 @@ export const Appointment: React.FC<AppointmentProps> = ({ onNavigate }) => {
                   <div className="flex items-start gap-3">
                     <MapPin className="w-4 h-4 text-[#C8AD7F] mt-0.5 shrink-0" />
                     <div>
-                      <p className="font-semibold text-[#F7F8F5]">{hospital}</p>
-                      <p>{clinicSchedule?.opdRoom || 'OPD Block, Room No. 20'}, Sector 71, Mohali</p>
+                      <p className="font-semibold text-[#F7F8F5]">
+                        {clinic === 'MEDCLIC CLINICS' ? 'MEDCLIC CLINICS' : hospital}
+                      </p>
+                      <p>
+                        {clinic === 'MEDCLIC CLINICS'
+                          ? 'SCO 26, Phase 11, Mohali'
+                          : `${clinicSchedule?.opdRoom || 'OPD Block, Room No. 20'}, Sector 71, Mohali`}
+                      </p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 tabular-nums">
                     <Clock className="w-4 h-4 text-[#C8AD7F] mt-0.5 shrink-0" />
                     <div>
-                      <p>Mon – Fri: 09:00 AM – 05:00 PM</p>
-                      <p>Saturday: 09:00 AM – 02:00 PM</p>
+                      {clinic === 'MEDCLIC CLINICS' ? (
+                        <>
+                          <p>Evening: 5:30 PM – 7:30 PM</p>
+                          <p>By Prior Appointment Only</p>
+                        </>
+                      ) : (
+                        <>
+                          <p>Mon – Fri: 09:00 AM – 05:00 PM</p>
+                          <p>Saturday: 09:00 AM – 02:00 PM</p>
+                        </>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">

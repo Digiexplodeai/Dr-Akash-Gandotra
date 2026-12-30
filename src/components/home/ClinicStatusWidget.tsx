@@ -348,7 +348,9 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
                     </div>
                     <button
                       type="button"
-                      onClick={() => onNavigate?.('/appointment')}
+                      onClick={() =>
+                        onNavigate?.(`/appointment?clinic=${encodeURIComponent(formData.clinic)}`)
+                      }
                       className="hidden sm:inline-block link-underline text-[12px] font-bold text-[#008F83] mt-1.5 whitespace-nowrap"
                     >
                       Full form →
@@ -486,7 +488,9 @@ export const ClinicStatusWidget: React.FC<ClinicStatusWidgetProps> = ({ onNaviga
                     )}
                   </MagneticCTA>
                   <p className="text-[12px] text-[#45585F] text-center">
-                    Appointment slots are confirmed directly by the Livasa Hospital OPD desk by phone.
+                    {formData.clinic === 'MEDCLIC CLINICS'
+                      ? 'Evening appointments at MEDCLIC CLINICS are confirmed by prior appointment only (subject to admin confirmation).'
+                      : 'Appointment slots are confirmed directly by the Livasa Hospital OPD desk by phone.'}
                   </p>
                 </form>
               )}
