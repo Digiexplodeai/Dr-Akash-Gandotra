@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api/
 
-Sitemap: https://drakashgandotra.com/sitemap.xml
+Sitemap: https://www.tricitylivercare.com/sitemap.xml

@@ -767,7 +767,7 @@ export const initialSEOSettings: SEOSettings = {
   metaDescription: "DM Hepatology (PGIMER), MBBS, MD. Expert Gastroenterologist & Liver Specialist at Livasa Hospital, Mohali. Fatty liver, cirrhosis, endoscopy, ERCP, EUS & gut health.",
   defaultOGImage: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=1200&auto=format&fit=crop",
   googleAnalyticsId: "G-DEMO123456",
-  canonicalBaseUrl: "https://drakashgandotra.com",
+  canonicalBaseUrl: "https://www.tricitylivercare.com",
   keywords: [
     "Gastroenterologist in Mohali",
     "Liver Specialist Mohali",

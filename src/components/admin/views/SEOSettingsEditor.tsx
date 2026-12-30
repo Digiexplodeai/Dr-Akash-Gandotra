@@ -47,7 +47,7 @@ export const SEOSettingsEditor: React.FC = () => {
             <span className="w-4 h-4 rounded-full bg-emerald-700 text-[10px] text-white flex items-center justify-center font-bold">
               L
             </span>
-            <span className="truncate">https://drakashgandotra.com</span>
+            <span className="truncate">https://www.tricitylivercare.com</span>
           </div>
           <h3 className="text-blue-800 hover:underline cursor-pointer text-lg font-medium leading-snug">
             {seoSettings.metaTitle || 'Dr. Akash Gandotra | DM Hepatology (PGIMER) | Livasa Hospital'}
